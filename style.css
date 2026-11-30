@@ -1,34 +1,49 @@
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+html,body{height:100%;background:#0e0a08;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden}
+@supports (height:100dvh){html,body{height:100dvh}}
 body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #stage{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;z-index:1}
-section{display:flex;flex-direction:column;align-items:center;gap:28px;padding:20px}
-.hint{font-size:1.05rem;color:#e8d9a8;letter-spacing:.04em;transition:opacity .5s}
-.hide{opacity:0;pointer-events:none}
-#openBtn{font-size:1.1rem;font-weight:700;padding:14px 38px;border:0;border-radius:999px;background:linear-gradient(#e63946,#b5121b);color:#fff;box-shadow:0 0 24px rgba(230,57,70,.5);cursor:pointer;transition:opacity .4s,transform .15s}
+section{display:flex;flex-direction:column;align-items:center;padding:16px}
+/* 첫 화면 */
+#cover{gap:10px;transition:opacity .6s,transform .6s}
+#cover.out{opacity:0;transform:scale(.95)}
+#coverImg{width:min(82vw,400px);max-height:46vh;object-fit:contain;margin-bottom:6px}
+h1{font-size:1.55rem;font-weight:800;color:#f1c97a;letter-spacing:.01em}
+.sub{font-size:1rem;color:#f4ece0}
+#openBtn{margin:10px 0 4px;font-size:1.05rem;font-weight:700;padding:14px 38px;border:0;border-radius:999px;background:#a31d1d;color:#fff;box-shadow:0 0 22px rgba(200,50,50,.4);cursor:pointer;transition:transform .15s}
 #openBtn:active{transform:scale(.96)}
-/* gift box */
-#gift{position:relative;width:180px;height:180px;animation:bob 2.2s ease-in-out infinite}
-.box,.lid{position:absolute;left:0;right:0;background:#c1121f;overflow:hidden}
-.box{bottom:0;height:120px;border-radius:0 0 10px 10px}
-.lid{top:20px;height:44px;left:-8px;right:-8px;border-radius:8px;background:#d62839;z-index:2;transition:transform .9s cubic-bezier(.5,-.4,.5,1),opacity .9s;transform-origin:left bottom}
-.ribbon{position:absolute;left:50%;top:0;bottom:0;width:30px;margin-left:-15px;background:#ffd166}
-.lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:30px;margin-left:-15px;background:#ffd166}
-.bow{position:absolute;left:50%;top:-14px;width:36px;height:22px;margin-left:-18px;border:6px solid #ffd166;border-radius:50% 50% 8px 8px;display:none}
-.glow{position:absolute;left:50%;top:40px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#ffe9a3;opacity:0;filter:blur(8px)}
-#gift.open{animation:none}
-#gift.open .lid{transform:translateY(-120px) rotate(-25deg);opacity:0}
-#gift.open .glow{animation:burst 1.6s ease-out forwards}
-@keyframes bob{50%{transform:translateY(-8px)}}
-@keyframes burst{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(30)}}
-/* reveal */
-#reveal{opacity:0;transform:scale(.85);transition:opacity 1.2s,transform 1.2s}
+#openBtn:focus-visible{outline:2px solid #f1c97a;outline-offset:3px}
+.foot{font-size:.9rem;color:#b9ae9c}
+/* 선물 상자 */
+#gift{position:relative;width:200px;height:210px;opacity:0;transform:scale(.6);transition:opacity .5s,transform .5s}
+#gift.in{opacity:1;transform:none}
+.box,.lid{position:absolute;overflow:visible}
+.box{left:15px;width:170px;bottom:0;height:130px;border-radius:0 0 10px 10px;background:linear-gradient(90deg,#8f0e19,#d3202e 45%,#a5121f)}
+.lid{left:5px;width:190px;top:32px;height:48px;border-radius:8px;background:linear-gradient(90deg,#a5121f,#e02b3a 45%,#b5151f);z-index:2}
+.box::before,.lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:30px;margin-left:-15px;background:linear-gradient(90deg,#d9a441,#ffd166 50%,#d9a441)}
+.bow{position:absolute;left:50%;top:-4px}
+.bow::before,.bow::after{content:"";position:absolute;bottom:0;width:40px;height:28px;border:7px solid #ffd166;border-radius:50%}
+.bow::before{right:-2px;transform:rotate(-22deg);transform-origin:right bottom}
+.bow::after{left:-2px;transform:rotate(22deg);transform-origin:left bottom}
+.beam{position:absolute;left:50%;bottom:120px;width:120px;height:60vh;margin-left:-60px;background:linear-gradient(to top,rgba(255,226,150,.95),rgba(255,226,150,0));transform-origin:bottom;transform:scaleY(0);opacity:0;filter:blur(6px)}
+#gift.shake{animation:shake .9s}
+#gift.open .lid{transform:translate(50px,-190px) rotate(20deg);opacity:0;transition:transform .9s cubic-bezier(.3,.7,.4,1),opacity .9s}
+#gift.open .beam{animation:beam 1.4s ease-out forwards}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}}
+@keyframes beam{0%{opacity:1;transform:scaleY(0)}60%{opacity:.9;transform:scaleY(1)}100%{opacity:0;transform:scaleY(1.2)}}
+#flash{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff4c8,rgba(255,220,140,.6) 40%,transparent 75%)}
+#flash.go{animation:flash 1.2s ease-out}
+@keyframes flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+/* 이미지 공개 */
+#reveal{gap:20px;opacity:0;transform:scale(.85);transition:opacity 1.2s,transform 1.2s}
 #reveal.show{opacity:1;transform:scale(1)}
 #photo{width:min(92vw,520px);height:auto;max-height:75vh;object-fit:contain}
-
+@supports (height:100dvh){#photo{max-height:75dvh}}
 .msg{color:#ffd166;font-size:1.3rem;letter-spacing:.06em}
 #error{color:#aaa}
-/* snow */
+/* 눈 */
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
 #snow span{position:absolute;top:-10px;width:var(--sz);height:var(--sz);background:#fff;border-radius:50%;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh)}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}}

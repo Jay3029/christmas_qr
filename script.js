@@ -1,25 +1,39 @@
 (function () {
   const $ = (id) => document.getElementById(id);
-  const raw = new URLSearchParams(location.search).get("id") || "";
-  const id = raw.padStart(2, "0");
-  const src = CONFIG.images[id];
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const id = (new URLSearchParams(location.search).get("id") || "").trim().padStart(2, "0");
+  const src = Object.hasOwn(CONFIG.images, id) ? CONFIG.images[id] : null;
+  const fail = () => { ["cover", "unbox", "reveal"].forEach((k) => ($(k).hidden = true)); $("error").hidden = false; };
+  if (!src) { fail(); return; }
 
-  if (!src) { $("intro").hidden = true; $("error").hidden = false; return; }
+  // 표지·개인 이미지 미리 로드 (기록 저장 없음: 매번 처음부터 시작)
+  const cover = $("coverImg");
+  cover.onerror = () => (cover.hidden = true);
+  cover.src = CONFIG.cover;
+  const photo = $("photo");
+  const ready = new Promise((res) => { photo.onload = photo.onerror = res; });
+  photo.src = src;
 
-  // 이미지 미리 로드 (기록 저장 없음: 매번 처음부터 시작)
-  const img = $("photo");
-  img.src = src;
-
-  $("openBtn").addEventListener("click", function () {
+  $("openBtn").addEventListener("click", async function () {
     this.disabled = true;
-    $("gift").classList.add("open");
-    this.classList.add("hide");
-    document.querySelector(".hint").classList.add("hide");
-    setTimeout(function () {
-      $("intro").hidden = true;
-      $("reveal").hidden = false;
-      requestAnimationFrame(() => $("reveal").classList.add("show"));
-    }, CONFIG.openDelayMs);
+    $("cover").classList.add("out");
+    await wait(600);
+    $("cover").hidden = true;
+    $("unbox").hidden = false;
+    const g = $("gift");
+    requestAnimationFrame(() => g.classList.add("in"));
+    await wait(700);
+    g.classList.add("shake");           // 상자 흔들림
+    await wait(900);
+    g.classList.remove("shake");
+    g.classList.add("open");            // 뚜껑 열림 + 빛
+    $("flash").classList.add("go");
+    await wait(CONFIG.openDelayMs);
+    await ready;
+    if (!photo.naturalWidth) { fail(); return; }
+    $("unbox").hidden = true;
+    $("reveal").hidden = false;
+    requestAnimationFrame(() => $("reveal").classList.add("show"));
   });
 
   // 눈 내리는 효과
