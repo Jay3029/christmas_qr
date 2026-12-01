@@ -30,17 +30,24 @@
 
   const photo = $("photo");
 
+  // 이미지 주소를 먼저 지정하고 로딩 완료 여부 확인
   const ready = new Promise((resolve) => {
+    const finish = (loaded) => {
+      photo.onload = null;
+      photo.onerror = null;
+      resolve(loaded);
+    };
+
+    photo.onload = () => finish(true);
+    photo.onerror = () => finish(false);
+
+    photo.src = src;
+
+    // 캐시된 이미지 등 이미 로딩이 끝난 경우 처리
     if (photo.complete) {
-      resolve(photo.naturalWidth > 0);
-      return;
+      finish(photo.naturalWidth > 0);
     }
-
-    photo.onload = () => resolve(true);
-    photo.onerror = () => resolve(false);
   });
-
-  photo.src = src;
 
   $("openBtn").addEventListener("click", async function () {
     this.disabled = true;
@@ -78,6 +85,7 @@
     requestAnimationFrame(() => $("reveal").classList.add("show"));
   });
 
+  // 눈 내리는 효과
   const snow = $("snow");
 
   for (let i = 0; i < 40; i++) {
@@ -92,4 +100,3 @@
     snow.appendChild(s);
   }
 })();
-
