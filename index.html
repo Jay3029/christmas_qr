@@ -10,27 +10,23 @@
 <body>
 <div id="snow"></div>
 <main id="stage">
-  <section id="cover">
-    <img id="coverImg" alt="">
-    <h1>A Special Christmas Gift</h1>
-    <p class="sub">당신을 위한 특별한 크리스마스 선물</p>
-    <button id="openBtn" type="button">선물 열어보기</button>
-    <p class="foot">Merry Christmas ✨</p>
+  <!-- 1~3: 트리 -->
+  <section id="treeSec">
+    <div id="treeAnim" class="lottie" aria-hidden="true"></div>
+    <button id="openBtn" type="button" hidden>선물 열어보기</button>
   </section>
-  <section id="unbox" hidden>
-    <div id="gift" aria-hidden="true">
-      <div class="beam"></div>
-      <div class="box"></div>
-      <div class="lid"><i class="bow"></i></div>
-    </div>
+  <!-- 4: 겨우살이 -->
+  <section id="wreathSec" hidden>
+    <div id="wreathAnim" class="lottie" aria-hidden="true"></div>
   </section>
+  <!-- 5: 개인 이미지 -->
   <section id="reveal" hidden>
     <img id="photo" alt="크리스마스 선물 이미지">
     <p class="msg">Merry Christmas!</p>
   </section>
   <p id="error" hidden>잘못된 QR 코드입니다.</p>
 </main>
-<div id="flash"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 <script src="config.js"></script>
 <script src="script.js"></script>
 </body>

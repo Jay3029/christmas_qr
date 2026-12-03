@@ -10,5 +10,7 @@ const CONFIG = {
     "09": "images/image09.png", "10": "images/image10.png",
     "11": "images/image11.png", "12": "images/image12.png",
     "13": "images/image13.png", "14": "images/image14.png"
-  }
+  },
+  tree:"animation/Christmas Tree.json",
+  wreath:"animation/Christmas wreath.json"
 };
