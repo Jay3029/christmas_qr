@@ -1,18 +1,20 @@
-
 (function () {
   const $ = (id) => document.getElementById(id);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // 트리 애니메이션 구간(프레임)
+  const TREE_INTRO = [0, 90];   // PART 1
+  const TREE_LOOP = [90, 450];  // PART 2 (반복)
+  // PART 3 = TREE_INTRO 구간을 역재생 (90 → 0)
 
   const id = (new URLSearchParams(location.search).get("id") || "")
     .trim()
     .padStart(2, "0");
 
-  const src = Object.hasOwn(CONFIG.images, id)
-    ? CONFIG.images[id]
-    : null;
+  const src = Object.hasOwn(CONFIG.images, id) ? CONFIG.images[id] : null;
 
   const fail = (message) => {
-    ["cover", "unbox", "reveal"].forEach((k) => ($(k).hidden = true));
+    ["treeSec", "wreathSec", "reveal"].forEach((k) => ($(k).hidden = true));
     $("error").hidden = false;
     console.error("QR 이벤트 오류:", message);
   };
@@ -22,81 +24,121 @@
     return;
   }
 
-  const cover = $("coverImg");
-  cover.onerror = () => {
-    console.error("첫 화면 이미지 로딩 실패:", CONFIG.cover);
-  };
-  cover.src = CONFIG.cover;
-
+  // ---------- 개인 이미지 미리 로딩 ----------
   const photo = $("photo");
-
-  // 이미지 주소를 먼저 지정하고 로딩 완료 여부 확인
-  const ready = new Promise((resolve) => {
+  const imageReady = new Promise((resolve) => {
     const finish = (loaded) => {
       photo.onload = null;
       photo.onerror = null;
       resolve(loaded);
     };
-
     photo.onload = () => finish(true);
     photo.onerror = () => finish(false);
-
     photo.src = src;
-
-    // 캐시된 이미지 등 이미 로딩이 끝난 경우 처리
-    if (photo.complete) {
-      finish(photo.naturalWidth > 0);
-    }
+    if (photo.complete) finish(photo.naturalWidth > 0);
   });
 
-  $("openBtn").addEventListener("click", async function () {
-    this.disabled = true;
+  // ---------- 유틸 ----------
+  const loadJSON = (url) =>
+    fetch(url).then((r) => {
+      if (!r.ok) throw new Error(url + " (" + r.status + ")");
+      return r.json();
+    });
 
-    $("cover").classList.add("out");
-    await wait(600);
+  // Lottie 이벤트를 한 번만 기다림
+  const once = (anim, evt) =>
+    new Promise((resolve) => {
+      const handler = () => {
+        anim.removeEventListener(evt, handler);
+        resolve();
+      };
+      anim.addEventListener(evt, handler);
+    });
 
-    $("cover").hidden = true;
-    $("unbox").hidden = false;
+  const makeAnim = (container, data) =>
+    lottie.loadAnimation({
+      container,
+      renderer: "svg",
+      loop: false,
+      autoplay: false,
+      animationData: data,
+    });
 
-    const g = $("gift");
-    requestAnimationFrame(() => g.classList.add("in"));
+  // ---------- 메인 시퀀스 ----------
+  async function run() {
+    let treeData, wreathData;
+    try {
+      [treeData, wreathData] = await Promise.all([
+        loadJSON(CONFIG.tree),
+        loadJSON(CONFIG.wreath),
+      ]);
+    } catch (e) {
+      fail("애니메이션 파일 로딩 실패: " + e.message);
+      return;
+    }
 
-    await wait(700);
-    g.classList.add("shake");
+    const tree = makeAnim($("treeAnim"), treeData);
 
-    await wait(900);
-    g.classList.remove("shake");
-    g.classList.add("open");
+    // 1. 트리 PART 1 (0~90)
+    tree.playSegments(TREE_INTRO, true);
+    await once(tree, "complete");
 
-    $("flash").classList.add("go");
+    // 2. 트리 PART 2 (90~450 반복) + 버튼 표시
+    tree.loop = true;
+    tree.playSegments(TREE_LOOP, true);
 
-    await wait(CONFIG.openDelayMs);
+    const btn = $("openBtn");
+    btn.hidden = false;
+    requestAnimationFrame(() => btn.classList.add("show"));
 
-    const loaded = await ready;
+    await new Promise((resolve) =>
+      btn.addEventListener("click", resolve, { once: true })
+    );
 
+    // 3. 트리 PART 3 (90 → 0 역재생)
+    btn.disabled = true;
+    btn.classList.remove("show");
+    tree.loop = false;
+    tree.setDirection(-1);
+    tree.playSegments(TREE_INTRO, true); // 역방향이면 구간 끝(90)에서 시작
+    await once(tree, "complete");
+
+    // 4. 겨우살이 (처음 → 끝)
+    $("treeSec").classList.add("out");
+    await wait(500);
+    $("treeSec").hidden = true;
+
+    $("wreathSec").hidden = false;
+    const wreath = makeAnim($("wreathAnim"), wreathData);
+    wreath.goToAndPlay(0, true);
+    await once(wreath, "complete");
+
+    // 5. 개인 이미지 표시
+    const loaded = await imageReady;
     if (!loaded) {
       fail("이미지 파일을 불러오지 못함: " + src);
       return;
     }
 
-    $("unbox").hidden = true;
+    $("wreathSec").classList.add("out");
+    await wait(500);
+    $("wreathSec").hidden = true;
+
     $("reveal").hidden = false;
-
     requestAnimationFrame(() => $("reveal").classList.add("show"));
-  });
+  }
 
-  // 눈 내리는 효과
+  run().catch((e) => fail(e));
+
+  // ---------- 눈 내리는 효과 ----------
   const snow = $("snow");
-
   for (let i = 0; i < 40; i++) {
     const s = document.createElement("span");
-
     s.style.left = Math.random() * 100 + "%";
     s.style.animationDuration = 6 + Math.random() * 8 + "s";
     s.style.animationDelay = -Math.random() * 10 + "s";
     s.style.opacity = 0.3 + Math.random() * 0.6;
     s.style.setProperty("--sz", 2 + Math.random() * 4 + "px");
-
     snow.appendChild(s);
   }
 })();

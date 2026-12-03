@@ -1,7 +1,5 @@
 // QR id → 이미지 파일 연결. 이미지를 바꾸려면 파일명만 수정하세요.
 const CONFIG = {
-  cover: "images/cover.webp",
-  openDelayMs: 1300, // 뚜껑이 열린 뒤 이미지가 나타나기까지 대기
   images: {
     "01": "images/image01.png", "02": "images/image02.png",
     "03": "images/image03.png", "04": "images/image04.png",
