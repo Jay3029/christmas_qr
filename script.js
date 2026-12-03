@@ -66,14 +66,15 @@
 
   // ---------- 메인 시퀀스 ----------
   async function run() {
-    let treeData, wreathData;
+    // 겨우살이 JSON은 백그라운드로 미리 로딩 (트리 시작을 기다리게 하지 않음)
+    const wreathDataPromise = loadJSON(CONFIG.wreath);
+    wreathDataPromise.catch(() => {}); // 실제 에러 처리는 4단계에서
+
+    let treeData;
     try {
-      [treeData, wreathData] = await Promise.all([
-        loadJSON(CONFIG.tree),
-        loadJSON(CONFIG.wreath),
-      ]);
+      treeData = await loadJSON(CONFIG.tree);
     } catch (e) {
-      fail("애니메이션 파일 로딩 실패: " + e.message);
+      fail("트리 애니메이션 로딩 실패: " + e.message);
       return;
     }
 
@@ -98,12 +99,24 @@
     // 3. 트리 PART 3 (90 → 0 역재생)
     btn.disabled = true;
     btn.classList.remove("show");
+
     tree.loop = false;
+
+    const reverseDone = once(tree, "complete"); // 재생 전에 리스너 먼저 등록
     tree.setDirection(-1);
-    tree.playSegments(TREE_INTRO, true); // 역방향이면 구간 끝(90)에서 시작
-    await once(tree, "complete");
+    tree.playSegments(TREE_INTRO, true); // [0, 90] 구간을 역방향 → 90에서 시작해 0으로
+
+    await reverseDone;
 
     // 4. 겨우살이 (처음 → 끝)
+    let wreathData;
+    try {
+      wreathData = await wreathDataPromise;
+    } catch (e) {
+      fail("겨우살이 애니메이션 로딩 실패: " + e.message);
+      return;
+    }
+
     $("treeSec").classList.add("out");
     await wait(500);
     $("treeSec").hidden = true;
