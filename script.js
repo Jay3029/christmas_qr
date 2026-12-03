@@ -5,7 +5,6 @@
   // 트리 애니메이션 구간(프레임)
   const TREE_INTRO = [0, 90];   // PART 1
   const TREE_LOOP = [90, 450];  // PART 2 (반복)
-  // PART 3 = TREE_INTRO 구간을 역재생 (90 → 0)
 
   const id = (new URLSearchParams(location.search).get("id") || "")
     .trim()
@@ -96,19 +95,11 @@
       btn.addEventListener("click", resolve, { once: true })
     );
 
-    // 3. 트리 PART 3 (90 → 0 역재생)
+    // 버튼 클릭 → 트리는 반복 재생 상태로 두고 바로 다음 단계로
     btn.disabled = true;
     btn.classList.remove("show");
 
-    tree.loop = false;
-
-    const reverseDone = once(tree, "complete"); // 재생 전에 리스너 먼저 등록
-    tree.setDirection(-1);
-    tree.playSegments(TREE_INTRO, true); // [0, 90] 구간을 역방향 → 90에서 시작해 0으로
-
-    await reverseDone;
-
-    // 4. 겨우살이 (처음 → 끝)
+    // 3. 겨우살이 (처음 → 끝)
     let wreathData;
     try {
       wreathData = await wreathDataPromise;
@@ -120,13 +111,14 @@
     $("treeSec").classList.add("out");
     await wait(500);
     $("treeSec").hidden = true;
+    tree.destroy();
 
     $("wreathSec").hidden = false;
     const wreath = makeAnim($("wreathAnim"), wreathData);
     wreath.goToAndPlay(0, true);
     await once(wreath, "complete");
 
-    // 5. 개인 이미지 표시
+    // 4. 개인 이미지 표시
     const loaded = await imageReady;
     if (!loaded) {
       fail("이미지 파일을 불러오지 못함: " + src);
