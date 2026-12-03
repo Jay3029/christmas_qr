@@ -22,10 +22,87 @@ h1{font-size:1.55rem;font-weight:800;color:#f1c97a;letter-spacing:.01em}
 .box{left:15px;width:170px;bottom:0;height:130px;border-radius:0 0 10px 10px;background:linear-gradient(90deg,#8f0e19,#d3202e 45%,#a5121f)}
 .lid{left:5px;width:190px;top:32px;height:48px;border-radius:8px;background:linear-gradient(90deg,#a5121f,#e02b3a 45%,#b5151f);z-index:2}
 .box::before,.lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:30px;margin-left:-15px;background:linear-gradient(90deg,#d9a441,#ffd166 50%,#d9a441)}
-.bow{position:absolute;left:50%;top:-4px}
-.bow::before,.bow::after{content:"";position:absolute;bottom:0;width:40px;height:28px;border:7px solid #ffd166;border-radius:50%}
-.bow::before{right:-2px;transform:rotate(-22deg);transform-origin:right bottom}
-.bow::after{left:-2px;transform:rotate(22deg);transform-origin:left bottom}
+
+/* 고급스러운 새틴 리본 */
+.lid::after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  left:50%;
+  top:12px;
+  width:34px;
+  height:48px;
+  transform:translateX(-50%);
+  background:linear-gradient(
+    90deg,
+    #b77c28,
+    #ffe6a0 35%,
+    #d5a044 70%,
+    #9f671e
+  );
+  clip-path:polygon(
+    0 0, 100% 0,
+    100% 100%, 55% 78%,
+    50% 100%, 0 75%
+  );
+  filter:drop-shadow(1px 3px 2px rgba(0,0,0,.25));
+}
+
+.bow{
+  position:absolute;
+  z-index:3;
+  left:50%;
+  top:-13px;
+  width:22px;
+  height:19px;
+  transform:translateX(-50%);
+  border-radius:5px;
+  background:linear-gradient(
+    135deg,
+    #fff0b8,
+    #dca84f 45%,
+    #a96c22
+  );
+  box-shadow:
+    inset 1px 1px 3px rgba(255,255,255,.7),
+    1px 3px 5px rgba(0,0,0,.3);
+}
+
+/* 좌우의 풍성한 리본 고리 */
+.bow::before,
+.bow::after{
+  content:"";
+  position:absolute;
+  top:-10px;
+  width:48px;
+  height:34px;
+  border:0;
+  border-radius:70% 25% 65% 30%;
+  background:linear-gradient(
+    145deg,
+    #fff0b8 0%,
+    #e9bd68 35%,
+    #c58a36 70%,
+    #f9dfa0 100%
+  );
+  box-shadow:
+    inset 2px 2px 4px rgba(255,255,255,.65),
+    inset -3px -3px 5px rgba(110,65,15,.2),
+    1px 3px 4px rgba(0,0,0,.25);
+}
+
+.bow::before{
+  right:5px;
+  transform:rotate(28deg);
+  transform-origin:right bottom;
+}
+
+.bow::after{
+  left:5px;
+  transform:scaleX(-1) rotate(28deg);
+  transform-origin:left bottom;
+}
+
 .beam{position:absolute;left:50%;bottom:120px;width:120px;height:60vh;margin-left:-60px;background:linear-gradient(to top,rgba(255,226,150,.95),rgba(255,226,150,0));transform-origin:bottom;transform:scaleY(0);opacity:0;filter:blur(6px)}
 #gift.shake{animation:shake .9s}
 #gift.open .lid{transform:translate(50px,-190px) rotate(20deg);opacity:0;transition:transform .9s cubic-bezier(.3,.7,.4,1),opacity .9s}
